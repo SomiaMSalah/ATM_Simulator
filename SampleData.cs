@@ -25,6 +25,7 @@ namespace ATMsimulator
             cards.Add(card2);
             cards.Add(card3);
             ConsoleUI.Success("Sample data loaded successfully.\nThree Cards Added.");
+            ConsoleUI.Line_();
             return cards;
         }
     }

@@ -1,43 +1,94 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
 
 namespace ATMsimulator
 {
     internal class ATM_menu
     {
+        const int maxCardAttempts = 3;
+        const int maxPinAttempts = 3;
+        const int lockSeconds = 30;
+        private static void LockInput(int seconds)
+        {
+            for (int s = seconds; s > 0; s-=5)
+            {
+                Console.Write($"\rPlease wait {s} seconds...   ");
+                Thread.Sleep(5000);
+            }
+            Console.WriteLine();
+            // Discard anything typed while the input was locked.
+            while (Console.KeyAvailable)
+            {
+                Console.ReadKey(true);
+            }
+        }
         public static Card Login(List<Card> cards)
         {
-            ConsoleUI.Title("Welcome to the ATM Simulator!\n");
-            ConsoleUI.Title("Please enter your card number: ");
-            string cardNumber = Console.ReadLine();
-            Card card = cards.Find(c => c.CardNumber == cardNumber);
-            if (card == null)
+            ConsoleUI.Greeting("Welcome to the ATM Simulator!");
+            ConsoleUI.Line_();
+            Card card = null;
+            
+            // Keep asking until a valid, unblocked card is entered.
+            while (card == null)
             {
-                ConsoleUI.Error("Card not found. Please check the card number.");
-                return null;
-            }
-            else
-            {
-                if (card.IsBlocked)
+                for (int attempt = 0; attempt < maxCardAttempts; attempt++)
                 {
-                    ConsoleUI.Error("This card is blocked due to multiple incorrect PIN attempts.");
-                    return null;
+                    ConsoleUI.Title("Please enter your card number(or enter -1 to Clear screen): ");
+                    string cardNumber = Console.ReadLine();
+                    if (cardNumber == "-1")
+                    {
+                        Console.Clear();
+                        ConsoleUI.Greeting("Welcome to the ATM Simulator!\n");
+                        ConsoleUI.Line_();
+                        continue;
+                    }
+                    card = cards.Find(c => c.CardNumber == cardNumber);
+
+                    if (card == null)
+                    {
+                        ConsoleUI.Error("Card not found. Please check the card number.");
+                    }
+                    else if (card.IsBlocked)
+                    {
+                        ConsoleUI.Error("This card is blocked due to multiple incorrect PIN attempts.");
+                        // Treat a blocked card like a wrong number.
+                        card = null;
+                    }
+                    else
+                    {
+                        break;
+                    }
+
+                    int attemptsLeft = maxCardAttempts - 1 - attempt;
+                    if (attemptsLeft > 0)
+                    {
+                        ConsoleUI.Warning($" You have {attemptsLeft} attempts left.");
+                    }
+                }
+
+                // After 3 failed attempts, lock the input for 30 seconds.
+                if (card == null)
+                {
+                    ConsoleUI.Error($"Too many invalid attempts. Input is locked for {lockSeconds} seconds.");
+                    LockInput(lockSeconds);
                 }
             }
             ConsoleUI.Title("Please enter your PIN: ");
             string pin = Console.ReadLine();
             if (!card.Authenticate(pin))
             {
-                for (int i = 0; i < 2; i++)
+                for (int i = 0; i < maxPinAttempts - 1; i++)
                 {
                     ConsoleUI.Error($"Invalid PIN.");
-                    ConsoleUI.Warning($" You have {2 - i} attempts left.");
+                    ConsoleUI.Warning($" You have {(maxPinAttempts - 1) - i} attempts left.");
                     ConsoleUI.Title("Please enter your PIN: ");
                     pin = Console.ReadLine();
                     if (card.Authenticate(pin))
                     {
-                        ConsoleUI.Success($"Login successful! Welcome, {card.LinkedAccount.AccountHolderName}.");
+                        ConsoleUI.Success($"Login successful!");
+                        ConsoleUI.Greeting($" Welcome, {card.LinkedAccount.AccountHolderName}.");
                         return card;
                     }
                 }
@@ -66,7 +117,7 @@ namespace ATMsimulator
                 Console.WriteLine("0. Exit");
                 Console.WriteLine("-1. Clear Screen");
                 ConsoleUI.Line_();
-                Console.Write("Please select an option: ");
+                ConsoleUI.Title("Please select an option: ");
                 string choice = Console.ReadLine();
                 switch (choice)
                 {
@@ -126,6 +177,13 @@ namespace ATMsimulator
                             ConsoleUI.Error("Destination account not found.");
                             break;
                         }
+                        ConsoleUI.Info($"Transferring to: {destinationAccount.AccountHolderName} ({destinationAccount.AccountNumber})");
+                        Console.Write("Confirm? (y/n): ");
+                        if (Console.ReadLine()?.Trim().ToLower() != "y")
+                        {
+                            ConsoleUI.Warning("Transfer cancelled.");
+                            break;
+                        }
                         ConsoleUI.Title("Enter the amount to transfer: ");
                         if (decimal.TryParse(Console.ReadLine(), out decimal transferAmount))
                         {
@@ -151,17 +209,40 @@ namespace ATMsimulator
                         ShowStatement(report);
                         break;
                     case "0":
-                        Environment.Exit(0);
-                        break;
-                    case "-1":
+                        Console.Clear();
+                        ConsoleUI.Success("You have been logged out.");
+                        Thread.Sleep(100);
                         Console.Clear();
                         return;
+                       
+                    case "-1":
+                        Console.Clear();
+                        Console.WriteLine("1. Stay logged in");
+                        Console.WriteLine("2. Log in with another account");
+                        ConsoleUI.Title("Please select an option: ");
+                        string sessionChoice = Console.ReadLine();
+                       
+                        if (sessionChoice == "2")
+                        {
+                          Card newcard = Login(cards);
+                            if (newcard == null)
+                            {
+                                ConsoleUI.Error("Login failed. Session ended");
+                                return;
+                            }
+                            card = newcard;
+                        }
+                        else if(sessionChoice != "1")
+                        {
+                            ConsoleUI.Error("Invalid choice. Staying logged in.");
+                        }
+                        break;
                     default:
                         ConsoleUI.Error("Invalid option. Please select a valid option.");
                         break;
                 }
-                ConsoleUI.Title("Thank you for using the ATM. Have a great day!\n");
-                ConsoleUI.Line__();
+                ConsoleUI.Line_();
+                ConsoleUI.Greeting("Thank you for using the ATM. Have a great day!");
             }
         }
     }

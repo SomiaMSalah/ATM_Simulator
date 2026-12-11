@@ -12,11 +12,15 @@ namespace ATMsimulator
             // Entery point: Load data , log in , then open the menu.
             // 
             List<Card> cards = SampleData.LoadSampleData();
-            Card loggedInCard=ATM_menu.Login(cards);
-            if (loggedInCard != null)
+            while(true)
             {
-                ATM_menu.ShowMenu(loggedInCard, cards);
-            }
+                Card loggedInCard = ATM_menu.Login(cards);
+                if (loggedInCard != null)
+                {
+                    ATM_menu.ShowMenu(loggedInCard, cards);
+                }
+            
+            }  
         }
     }
 }

@@ -29,7 +29,7 @@ namespace ATMsimulator
                     totalWithdrawal += transaction.Amount;
                 }
             }
-            ConsoleUI.Title($"Bank Report for Account: {_account.AccountNumber} - {_account.AccountHolderName}");
+            ConsoleUI.Title($"Bank Report for Account: {_account.AccountNumber} - {_account.AccountHolderName}\n");
             ConsoleUI.Line__();
             ConsoleUI.Info($"Total Deposits: {totalDeposit:C}");
             ConsoleUI.Info($"Total Withdrawals: {totalWithdrawal:C}");

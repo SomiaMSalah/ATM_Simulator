@@ -59,7 +59,7 @@ namespace ATMsimulator
         {
             Console.WriteLine($"Mini Statement for Account: {AccountNumber} - {AccountHolderName}");
             ConsoleUI.Line_();
-            Console.WriteLine("Date\t\tType\t\tAmount\tBalance");
+            ConsoleUI.Title("Date\t\tType\t\tAmount\tBalance\n");
             if(transactionHistory.Count == 0)
             {
                 Console.WriteLine("No transactions found.");
@@ -70,7 +70,7 @@ namespace ATMsimulator
                 for (int i = transactionHistory.Count - count; i < transactionHistory.Count; i++)
                 {
                     var transaction = transactionHistory[i];
-                    Console.WriteLine($"{transaction.Date.ToShortDateString()}\t{transaction.Type}\t{transaction.Amount}\t{transaction.BalanceAfterTransaction}");
+                    ConsoleUI.Info($"{transaction.Date.ToShortDateString()}\t{transaction.Type}\t{transaction.Amount}\t{transaction.BalanceAfterTransaction}");
                 }
             }
             ConsoleUI.Line_();

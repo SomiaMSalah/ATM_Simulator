@@ -32,7 +32,7 @@ namespace ATMsimulator
         } 
         public static void Title(string message)
         {
-            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.ForegroundColor = ConsoleColor.Gray;
             Console.Write(message);
             Console.ResetColor();
         }
@@ -44,7 +44,13 @@ namespace ATMsimulator
         }
         public static void Line__()
         {   Console.ForegroundColor = ConsoleColor.Gray;
-            Console.WriteLine(new string('=', 40));
+            Console.WriteLine(new string('=', 50));
+            Console.ResetColor();
+        }
+        public static void Greeting(string message)
+        {
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine(message);
             Console.ResetColor();
         }
 
