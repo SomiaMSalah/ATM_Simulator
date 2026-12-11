@@ -6,9 +6,14 @@ namespace ATMsimulator
 {
     internal class Card
     {
+        public const int BlockMinutes = 1;
+        private DateTime blockedUntil=DateTime.MinValue;
+        public bool IsBlocked => DateTime.Now < blockedUntil;
+        public int GetRemainingSeconds() => IsBlocked ? (int)Math.Ceiling((blockedUntil - DateTime.Now).TotalSeconds) : 0;
+        // OR
+        //public TimeSpan RemainingBlockTime => IsBlocked ? blockedUntil - DateTime.Now : TimeSpan.Zero;
         public string CardNumber { get; }
         public ACCOUNT LinkedAccount { get; }
-        public bool IsBlocked { get; private set; }
         private string PIN;
         private int wrongAttempts;
         public Card(string cardNumber, ACCOUNT linkedAccount, string pin)
@@ -16,7 +21,6 @@ namespace ATMsimulator
             CardNumber = cardNumber;
             LinkedAccount = linkedAccount;
             PIN = pin;
-            IsBlocked = false;
             wrongAttempts = 0;
         }
         public Card(string cardNumber, ACCOUNT linkedAccount) : this(cardNumber, linkedAccount, "0000") { }
@@ -36,7 +40,8 @@ namespace ATMsimulator
                 wrongAttempts++;
                 if (wrongAttempts >= 3)
                 {
-                    IsBlocked = true;
+                    blockedUntil = DateTime.Now.AddMinutes(BlockMinutes);
+                    wrongAttempts = 0; 
                 }
                 return false;
             }
