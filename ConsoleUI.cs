@@ -39,12 +39,12 @@ namespace ATMsimulator
         public static void Line_()
         {
             Console.ForegroundColor = ConsoleColor.Gray;
-            Console.WriteLine(new string('-', 60));
+            Console.WriteLine(new string('-', 80));
             Console.ResetColor();
         }
         public static void Line__()
         {   Console.ForegroundColor = ConsoleColor.Gray;
-            Console.WriteLine(new string('=', 60));
+            Console.WriteLine(new string('=',80));
             Console.ResetColor();
         }
         public static void Greeting(string message)
